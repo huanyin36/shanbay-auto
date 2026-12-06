@@ -1,1 +1,18 @@
-Nothing should be ignored in this case, as only a README.md file was modified and no build artifacts, dependencies, or temporary files were detected in the changes.
+__pycache__/
+*.py[cod]
+
+# Local runtime data (may contain account state or tokens)
+.shanbay_config.json
+.shanbay_state.json
+.shanbay.lock
+shanbay.log
+shanbay.log.*
+
+# Python environments
+.venv/
+venv/
+env/
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

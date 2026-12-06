@@ -9,11 +9,11 @@ echo ============================================
 echo.
 echo [1/4] Checking Python...
 set "PY="
-where py >nul 2>nul
-if %errorlevel% equ 0 set "PY=py -3"
+py -3 --version >nul 2>nul
+if not errorlevel 1 set "PY=py -3"
 if not defined PY (
-    where python >nul 2>nul
-    if %errorlevel% equ 0 set "PY=python"
+    python --version >nul 2>nul
+    if not errorlevel 1 set "PY=python"
 )
 if not defined PY (
     echo [ERROR] Python not found.
@@ -22,6 +22,12 @@ if not defined PY (
     exit /b 1
 )
 %PY% --version
+%PY% -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 8) else 1)"
+if errorlevel 1 (
+    echo [ERROR] Python 3.8 or newer is required.
+    pause
+    exit /b 1
+)
 
 echo.
 echo [2/4] Installing dependencies...
@@ -54,6 +60,11 @@ if "%CHOICE%"=="2" (
 
 REM Write config file via Python (handles JSON properly)
 %PY% -c "import json; json.dump({'browser': '%BROWSER%'}, open('.shanbay_config.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)"
+if errorlevel 1 (
+    echo [ERROR] Could not write .shanbay_config.json.
+    pause
+    exit /b 1
+)
 echo [OK] Config saved to .shanbay_config.json
 
 echo.
@@ -67,7 +78,7 @@ if errorlevel 1 (
 
 echo.
 echo ============================================
-echo   Done. It runs automatically at every logon.
+echo   Done. It runs at logon and daily at 12:00.
 echo   Browser : %BROWSER%
 echo   Test now: double-click run.bat
 echo   Logs    : shanbay.log
